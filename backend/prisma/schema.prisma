@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  password       String
+  name           String
+  role           String          // ADMIN | MANAGER | MEMBER
+  country        String          // INDIA | AMERICA
+  orders         Order[]
+  paymentMethods PaymentMethod[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Restaurant {
+  id        Int        @id @default(autoincrement())
+  name      String
+  cuisine   String
+  country   String     // INDIA | AMERICA
+  imageUrl  String?
+  rating    Float      @default(4.0)
+  menuItems MenuItem[]
+  orders    Order[]
+  createdAt DateTime   @default(now())
+}
+
+model MenuItem {
+  id           Int         @id @default(autoincrement())
+  name         String
+  description  String
+  price        Float
+  category     String
+  imageUrl     String?
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId Int
+  orderItems   OrderItem[]
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  status       String      @default("PENDING") // PENDING | CONFIRMED | CANCELLED | DELIVERED
+  totalAmount  Float
+  user         User        @relation(fields: [userId], references: [id])
+  userId       Int
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId Int
+  items        OrderItem[]
+  payment      PaymentMethod? @relation(fields: [paymentId], references: [id])
+  paymentId    Int?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  quantity   Int
+  price      Float
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId Int
+  order      Order    @relation(fields: [orderId], references: [id])
+  orderId    Int
+}
+
+model PaymentMethod {
+  id         Int      @id @default(autoincrement())
+  type       String   // CREDIT_CARD | DEBIT_CARD | UPI | WALLET
+  label      String
+  last4      String?
+  isDefault  Boolean  @default(false)
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  orders     Order[]
+  createdAt  DateTime @default(now())
+}

@@ -1,0 +1,113 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthPayload {
+  token: String!
+  user: UserType!
+}
+
+input CreateOrderInput {
+  items: [OrderItemInput!]!
+  paymentId: Int
+  restaurantId: Int!
+}
+
+input CreatePaymentMethodInput {
+  isDefault: Boolean! = false
+  label: String!
+  last4: String
+  type: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type MenuItemType {
+  category: String!
+  description: String!
+  id: Int!
+  imageUrl: String
+  name: String!
+  price: Float!
+  restaurantId: Int!
+}
+
+type Mutation {
+  addPaymentMethod(input: CreatePaymentMethodInput!): PaymentMethodType!
+  cancelOrder(id: Int!): OrderType!
+  checkoutOrder(orderId: Int!, paymentId: Int!): OrderType!
+  createOrder(input: CreateOrderInput!): OrderType!
+  deletePaymentMethod(id: Int!): Boolean!
+  login(email: String!, password: String!): AuthPayload!
+  updatePaymentMethod(id: Int!, input: UpdatePaymentMethodInput!): PaymentMethodType!
+}
+
+input OrderItemInput {
+  menuItemId: Int!
+  quantity: Int!
+}
+
+type OrderItemType {
+  id: Int!
+  menuItem: MenuItemType!
+  price: Float!
+  quantity: Int!
+}
+
+type OrderType {
+  createdAt: DateTime!
+  id: Int!
+  items: [OrderItemType!]!
+  restaurant: RestaurantType!
+  status: String!
+  totalAmount: Float!
+  updatedAt: DateTime!
+  user: UserType!
+}
+
+type PaymentMethodType {
+  createdAt: DateTime!
+  id: Int!
+  isDefault: Boolean!
+  label: String!
+  last4: String
+  type: String!
+  userId: Int!
+}
+
+type Query {
+  allOrders: [OrderType!]!
+  me: UserType!
+  myOrders: [OrderType!]!
+  myPaymentMethods: [PaymentMethodType!]!
+  restaurant(id: Int!): RestaurantType
+  restaurants: [RestaurantType!]!
+}
+
+type RestaurantType {
+  country: String!
+  createdAt: DateTime!
+  cuisine: String!
+  id: Int!
+  imageUrl: String
+  menuItems: [MenuItemType!]!
+  name: String!
+  rating: Float!
+}
+
+input UpdatePaymentMethodInput {
+  isDefault: Boolean
+  label: String
+}
+
+type UserType {
+  country: String!
+  createdAt: DateTime!
+  email: String!
+  id: Int!
+  name: String!
+  role: String!
+}
